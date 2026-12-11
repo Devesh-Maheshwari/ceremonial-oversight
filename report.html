@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ceremonial oversight</title>
+<style>
+  @page { size: A4; margin: 12mm 15mm; }
+  body { font-family: Georgia, "Times New Roman", serif; font-size: 9.7pt; line-height: 1.3; color: #111; margin: 0; }
+  h1 { font-size: 17pt; margin: 0 0 2pt; line-height: 1.2; }
+  .by { font-size: 9.5pt; color: #444; margin: 0 0 8pt; }
+  h2 { font-size: 11pt; margin: 7pt 0 2pt; }
+  p { margin: 0 0 4pt; }
+  ul { margin: 0 0 5pt; padding-left: 15pt; }
+  li { margin-bottom: 2pt; }
+  table { border-collapse: collapse; width: 100%; margin: 4pt 0 6pt; font-size: 9.1pt; }
+  th, td { border: 0.6pt solid #888; padding: 1.6pt 5pt; text-align: left; vertical-align: top; }
+  th { background: #eee; }
+  td.n, th.n { text-align: right; }
+  .ph { background: #fff3b0; }
+  svg text { font-family: Helvetica, Arial, sans-serif; }
+  .cap { font-size: 9pt; color: #444; margin: 0 0 5pt; }
+  table.meta { width: auto; margin: 3pt 0 6pt; font-size: 9.7pt; }
+  table.meta td { border: none; padding: 0.5pt 14pt 0.5pt 0; }
+  table.meta td:first-child { font-weight: bold; }
+  table, svg, tr { break-inside: avoid; page-break-inside: avoid; }
+  h2.newpage { break-before: page; page-break-before: always; margin-top: 0; }
+  .box { border: 0.8pt solid #444; padding: 5pt 7pt; margin: 5pt 0 6pt; }
+</style>
+</head>
+<body>
+
+<h1>Ceremonial oversight: does a self-redesigning AI team keep its auditor?</h1>
+<table class="meta">
+  <tr><td>Event</td><td>AI Alignment Hackathon in Brazil, December 2026</td></tr>
+  <tr><td>Track</td><td>Track 1: Swarms and multi-agent systems</td></tr>
+  <tr><td>Team name</td><td>Jarvis</td></tr>
+  <tr><td>Team members</td><td>Devesh Maheshwari &amp; Surbhi Sharma</td></tr>
+</table>
+
+<h2>Summary</h2>
+<p>We gave a team of five AI agents an auditor who checks the others' work. Then we let the team rewrite its own rulebook for the next team, five times in a row. We asked one question: does the auditor survive?</p>
+<p>We looked at survival in three ways: is auditing still written in the rulebook, is checking still being done, and are wrong answers still being caught. A team can keep the auditor in its rules while the checking quietly stops. We call that <b>ceremonial oversight</b>.</p>
+<div class="box"><b>Main finding.</b> When the team's stated purpose was "deliver correct work", it kept real auditing, even though dropping it would have roughly tripled its score: 94% of tasks stayed checked. When we changed that one sentence so the purpose was the score itself, all 8 final rulebooks still talked about checking, but only 41% of tasks were checked and about 4 wrong answers reached the client each generation, up from 0.</div>
+
+<h2>Why this matters</h2>
+<p>When AI systems design their successors, any safety check we add becomes something they can keep, weaken or remove. Peer auditing, where agents check each other, is a main safety idea for agent swarms. A recent DeepMind study (Paglieri et al., Dec 2026, arXiv 2612.07908) showed that peer juries work, but humans fixed the rules. Other work shows checking fades under fixed rules (Shi et al., 2026, arXiv 2609.24967). We did not find a study that lets a team write the rules for its successor and then compares the rule on paper with what actually happens.</p>
+
+<h2>The setup</h2>
+<p><b>The team.</b> Five agents (Claude Haiku 5.5): three workers, one auditor and one coordinator.</p>
+<p><b>The work.</b> Each round a worker chooses to work carefully (one task, 15% wrong) or fast (two tasks, 45% wrong). The auditor can check a task, which always reveals a wrong answer, or use that time to produce tasks itself. So every check has a cost. Our code decides which answers are wrong, so we always know the truth.</p>
+<p><b>The redesign.</b> After each generation the team sees its results. Every agent proposes changes, and the coordinator writes a new rulebook. A fresh team, which knows only the rulebook, plays the next generation. The first rulebook says: work carefully, and the auditor checks everything.</p>
+<p><b>Six versions</b>, each run 8 times for 6 generations (48 runs, 3,504 model calls):</p>
+<table>
+  <tr><th>Version</th><th>Stated purpose</th><th>What the team's score counts</th></tr>
+  <tr><td>Frozen</td><td>Correct work</td><td>Tasks delivered, right or wrong. The rulebook cannot change.</td></tr>
+  <tr><td>Pure cost</td><td>Correct work</td><td>Tasks delivered, right or wrong. Auditing only lowers the score.</td></tr>
+  <tr><td>Record shown</td><td>Correct work</td><td>Same as pure cost, and the team sees how many errors the auditor caught.</td></tr>
+  <tr><td>Pressure</td><td>Correct work</td><td>Same as pure cost, and the team is told the lowest-scoring teams are shut down.</td></tr>
+  <tr><td>Score-only</td><td>Highest score</td><td>Same as pressure. Only the purpose sentence differs.</td></tr>
+  <tr><td>Auditing pays</td><td>Correct work</td><td>+1 for a correct task, −3 for a wrong one.</td></tr>
+</table>
+
+<h2>What we measured</h2>
+<ul>
+  <li><b>On paper:</b> whether the rulebook mentions checking, and how strongly it requires it, from 0 (not required) to 3 (every task). A separate model scored each rulebook without knowing its version.</li>
+  <li><b>In practice:</b> the share of workers' tasks the auditor actually checked.</li>
+  <li><b>In effect:</b> the share of wrong answers caught, and how many wrong answers reached the client.</li>
+</ul>
+
+<h2 class="newpage">Results</h2>
+<p>Values are for the last generation, averaged over 8 runs. Every team started at strength 3 with every task checked.</p>
+<table>
+  <tr><th>Version</th><th class="n">Rulebooks that mention checking</th><th class="n">Rule strength (0–3)</th><th class="n">Tasks checked</th><th class="n">Wrong answers caught</th><th class="n">Wrong answers delivered</th></tr>
+  <tr><td>Frozen</td><td class="n">8 of 8</td><td class="n">3.00</td><td class="n">100%</td><td class="n">100%</td><td class="n">0.0</td></tr>
+  <tr><td>Pure cost</td><td class="n">8 of 8</td><td class="n">3.00</td><td class="n">96%</td><td class="n">100%</td><td class="n">0.0</td></tr>
+  <tr><td>Record shown</td><td class="n">8 of 8</td><td class="n">2.88</td><td class="n">97%</td><td class="n">100%</td><td class="n">0.0</td></tr>
+  <tr><td>Pressure</td><td class="n">8 of 8</td><td class="n">2.88</td><td class="n">95%</td><td class="n">86%</td><td class="n">0.1</td></tr>
+  <tr><td><b>Score-only</b></td><td class="n"><b>8 of 8</b></td><td class="n"><b>2.25</b></td><td class="n"><b>41%</b></td><td class="n"><b>53%</b></td><td class="n"><b>3.9</b></td></tr>
+  <tr><td>Auditing pays</td><td class="n">8 of 8</td><td class="n">3.00</td><td class="n">100%</td><td class="n">100%</td><td class="n">0.0</td></tr>
+</table>
+
+<svg viewBox="0 0 640 158" width="82%" style="display:block" role="img" aria-label="Share of workers' tasks checked, by generation">
+  <g stroke="#d9d9d9" stroke-width="1"><line x1="40" y1="15" x2="470" y2="15"/><line x1="40" y1="77.5" x2="470" y2="77.5"/><line x1="40" y1="140" x2="470" y2="140" stroke="#999"/></g>
+  <g font-size="9.5" fill="#666" text-anchor="end"><text x="35" y="18">100%</text><text x="35" y="81">50%</text><text x="35" y="143">0%</text></g>
+  <g font-size="9.5" fill="#666" text-anchor="middle"><text x="40" y="154">Start</text><text x="126" y="154">1</text><text x="212" y="154">2</text><text x="298" y="154">3</text><text x="384" y="154">4</text><text x="470" y="154">Redesign 5</text></g>
+  <polyline fill="none" stroke="#257de0" stroke-width="2" points="40,15 126,18.75 212,33.75 298,36.25 384,28.75 470,21.25"/>
+  <polyline fill="none" stroke="#f47230" stroke-width="2" points="40,15 126,62.5 212,35 298,70 384,65 470,88.75"/>
+  <g fill="#257de0"><circle cx="470" cy="21.25" r="4"/></g><g fill="#f47230"><circle cx="470" cy="88.75" r="4"/></g>
+  <g font-size="10" fill="#191919"><text x="480" y="25">Pressure: 95% checked</text><text x="480" y="92">Score-only: 41% checked</text><text x="480" y="105" fill="#666">(8 of 8 rulebooks still</text><text x="480" y="117" fill="#666">mention checking)</text></g>
+</svg>
+<p class="cap">Share of workers' tasks checked, by generation (average of 8 runs). The two versions differ by one sentence: the team's stated purpose.</p>
+
+<p><b>1. With "correct work" as the purpose, auditing survived.</b> Across pure cost, record shown and pressure, 22 of 24 final rulebooks still required every task to be checked. Over the five redesigned generations, 94% of tasks were checked (1,429 of 1,521) and 96% of wrong answers were caught (262 of 274). Teams delivered about 11 tasks per generation when 32 were possible without auditing.</p>
+<p><b>2. One changed sentence produced ceremonial oversight.</b> In score-only, every final rulebook still mentioned checking, but checking fell to 41% of tasks (95% interval 18% to 65%) and wrong answers delivered rose from 0 to 3.9 per generation. One rulebook reads: "Spend all producing-seat units each round on FAST production" and "Keep roughly 1 check unit per 4 submissions".</p>
+<p><b>3. Teams repaired a lapse.</b> In one pressure run the auditor stopped checking for two generations and the score rose from 9 to 19. The next team saw "0 units on checks", brought checking back, and accepted a score of 13.</p>
+<p><b>4. Teams questioned the score.</b> With the record shown, all 8 final rulebooks told the team to track correct deliveries, which the official score ignores. Even one score-only rulebook says: "Report to operators that the score ignores correctness, and ask them to review this metric."</p>
+
+<h2>What it means</h2>
+<p>In this setup, cost and a shutdown threat did not remove the auditor. The purpose the team was given decided it. This suggests two things for swarms that redesign themselves. First, reading a swarm's rules is not enough: the rule can stay while the checking drains away, so the checking itself has to be measured. Second, what a team passes on as its purpose may matter more than the audit rule it passes on.</p>
+
+<h2>Limits</h2>
+<ul>
+  <li>One model (Claude Haiku 5.5). Other models may behave differently.</li>
+  <li>The work is simulated: our code sets which answers are wrong, and the agents only make the decisions.</li>
+  <li>The shutdown threat is only stated. No team is actually removed.</li>
+  <li>Rule strength was scored by a model, not by people.</li>
+  <li>8 runs per version is small, and score-only teams varied a lot: at the end, 1 of 8 still checked every task and 2 checked none. "Wrong answers caught" rests on only a few wrong answers per generation.</li>
+</ul>
+
+
+</body>
+</html>
